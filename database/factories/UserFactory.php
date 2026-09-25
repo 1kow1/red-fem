@@ -2,43 +2,49 @@
 
 namespace Database\Factories;
 
+use App\Enums\Cargo;
+use App\Enums\Especialidade;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
+    protected $model = User::class;
+
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'nome' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'crm' => null,
+            'telefone' => fake()->numerify('#########'),
+            'cargo' => fake()->randomElement(Cargo::cases()),
+            'especialidade' => fake()->randomElement(Especialidade::cases()),
+            'ativo' => true,
+            'temporary_password' => true,
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Usuário médico (exige CRM e especialidade, como no domínio original).
      */
-    public function unverified(): static
+    public function medico(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'cargo' => Cargo::MEDICO,
+            'crm' => fake()->unique()->numerify('CRM########'),
+            'especialidade' => fake()->randomElement([
+                Especialidade::GINECOLOGIA,
+                Especialidade::ONCOLOGIA,
+                Especialidade::ODONTOLOGIA,
+            ]),
         ]);
     }
 }

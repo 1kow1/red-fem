@@ -1,18 +1,31 @@
 <?php
 
+namespace App\Models;
+
+use App\Enums\TipoPergunta;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Equivalente a org.redefem.anamnese.models.Pergunta (coleção "pergunta").
+ *
+ * A lista embutida `alternativas` ([{ texto, posicao }]) é armazenada como JSON.
+ * Observação: a entidade original não possui campo `ativo`.
+ */
 class Pergunta extends Model
 {
-    protected $fillable = ['enunciado', 'tipo', 'ativo'];
+    protected $table = 'perguntas';
 
-    public function alternativas()
-    {
-        return $this->hasMany(Alternativa::class)
-            ->orderBy('posicao');
-    }
+    protected $fillable = [
+        'enunciado',
+        'tipo',
+        'alternativas',
+    ];
 
-    public function formularios()
+    protected function casts(): array
     {
-        return $this->belongsToMany(Formulario::class, 'formulario_pergunta')
-            ->withPivot('posicao');
+        return [
+            'tipo' => TipoPergunta::class,
+            'alternativas' => 'array',
+        ];
     }
 }

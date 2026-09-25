@@ -11,13 +11,13 @@ class Handler extends ExceptionHandler
     {
         if ($e instanceof AuthorizationException) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 403);
         }
 
         if ($e instanceof NotFoundException) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 404);
         }
 

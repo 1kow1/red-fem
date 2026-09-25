@@ -22,4 +22,5 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/red_fem_back_end
 .node_modules

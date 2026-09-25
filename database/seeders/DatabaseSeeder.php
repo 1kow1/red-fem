@@ -2,22 +2,38 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Cargo;
+use App\Enums\Especialidade;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Reproduz o UsuarioSeeder do Spring Boot: cria o usuário administrador
+     * inicial somente quando a tabela de usuários está vazia.
+     *
+     * Valores do original (hardcoded em org.redefem.anamnese.seeder.UsuarioSeeder):
+     * nome Administrador1, email eleuteriokaina@gmail.com, senha AguasProfundas1,
+     * cargo ADMINISTRADOR, telefone 11999999999.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (User::query()->exists()) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::create([
+            'nome' => 'Administrador1',
+            'email' => 'eleuteriokaina@gmail.com',
+            'password' => Hash::make('AguasProfundas1'),
+            'crm' => null,
+            'telefone' => '11999999999',
+            'cargo' => Cargo::ADMINISTRADOR,
+            'especialidade' => Especialidade::NENHUMA,
+            'ativo' => true,
+            'temporary_password' => true,
         ]);
     }
 }

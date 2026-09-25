@@ -2,6 +2,9 @@
 
 namespace App\Enums;
 
+/**
+ * Equivalente a org.redefem.anamnese.enums.Especialidade.
+ */
 enum Especialidade: string
 {
     case GINECOLOGIA = 'GINECOLOGIA';
