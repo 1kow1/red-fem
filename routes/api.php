@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,17 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/users/forgot-password', [UsuarioController::class, 'forgotPassword']);
 Route::post('/users/reset-password', [UsuarioController::class, 'resetPassword']);
 Route::get('/users/validate-token', [UsuarioController::class, 'validateToken']);
+
+// Pacientes (permitAll no SecurityConfig do Spring; sem autenticação)
+Route::post('/pacientes', [PacienteController::class, 'store']);
+Route::patch('/pacientes', [PacienteController::class, 'toggleAtivo']);
+
+// Rotas estáticas antes de /pacientes/{id}
+Route::get('/pacientes/listar', [PacienteController::class, 'listar']);
+Route::get('/pacientes/buscar', [PacienteController::class, 'buscar']);
+
+Route::get('/pacientes/{id}', [PacienteController::class, 'show']);
+Route::put('/pacientes/{id}', [PacienteController::class, 'update']);
 
 // Rotas autenticadas (Sanctum). No Spring, /users/** exigia qualquer papel válido.
 Route::middleware('auth:sanctum')->group(function () {

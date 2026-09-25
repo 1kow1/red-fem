@@ -10,6 +10,7 @@ use App\Http\Requests\ToggleUsuarioRequest;
 use App\Http\Requests\UpdateUsuarioRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Services\UsuarioService;
+use App\Support\QueryFilters;
 use App\Support\SpringPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -115,7 +116,7 @@ class UsuarioController extends Controller
         $page = max(0, (int) $request->query('page', 0));
         $size = max(1, (int) $request->query('size', 10));
 
-        $paginator = $this->service->filtrar($request->query(), $sort, $direction, $page, $size);
+        $paginator = $this->service->filtrar(QueryFilters::from($request), $sort, $direction, $page, $size);
 
         $content = UsuarioResource::collection($paginator->items())->resolve();
 
