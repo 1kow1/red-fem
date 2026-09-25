@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,17 @@ Route::get('/pacientes/buscar', [PacienteController::class, 'buscar']);
 
 Route::get('/pacientes/{id}', [PacienteController::class, 'show']);
 Route::put('/pacientes/{id}', [PacienteController::class, 'update']);
+
+// Consultas (permitAll no SecurityConfig do Spring; sem autenticação)
+Route::post('/consultas', [ConsultaController::class, 'store']);
+
+// Rotas estáticas antes de /consultas/{id}
+Route::get('/consultas/listar', [ConsultaController::class, 'listar']);
+Route::get('/consultas/buscar', [ConsultaController::class, 'buscar']);
+
+Route::get('/consultas/{id}', [ConsultaController::class, 'show']);
+Route::put('/consultas/{id}', [ConsultaController::class, 'update']);
+Route::patch('/consultas/{id}', [ConsultaController::class, 'cancelar']);
 
 // Rotas autenticadas (Sanctum). No Spring, /users/** exigia qualquer papel válido.
 Route::middleware('auth:sanctum')->group(function () {
