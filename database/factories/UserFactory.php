@@ -25,7 +25,12 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'crm' => null,
             'telefone' => fake()->numerify('#########'),
-            'cargo' => fake()->randomElement(Cargo::cases()),
+            // MEDICO exige CRM/especialidade; o estado válido é criado por medico().
+            'cargo' => fake()->randomElement([
+                Cargo::ADMINISTRADOR,
+                Cargo::RECEPCIONISTA,
+                Cargo::ACADEMICO,
+            ]),
             'especialidade' => fake()->randomElement(Especialidade::cases()),
             'ativo' => true,
             'temporary_password' => true,

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -7,10 +9,34 @@ use Illuminate\Support\Facades\Route;
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Fase 0+1: fundação e schema. As rotas de cada módulo (auth, usuários,
-| pacientes, consultas, formulários e execuções) serão adicionadas nas
-| próximas fases, preservando os contratos do Spring Boot.
+| Caminhos preservados do Spring Boot (sem prefixo /api).
 |
 */
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+// Rotas públicas
+Route::post('/register', [AuthController::class, 'register']); // adição de conveniência
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/users/forgot-password', [UsuarioController::class, 'forgotPassword']);
+Route::post('/users/reset-password', [UsuarioController::class, 'resetPassword']);
+Route::get('/users/validate-token', [UsuarioController::class, 'validateToken']);
+
+// Rotas autenticadas (Sanctum). No Spring, /users/** exigia qualquer papel válido.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/login/logout', [AuthController::class, 'logout']);
+    Route::get('/login/me', [AuthController::class, 'me']);
+    Route::put('/login/me', [AuthController::class, 'updateMe']);
+    Route::patch('/login/me/change-password', [AuthController::class, 'changePassword']);
+
+    Route::post('/users', [UsuarioController::class, 'store']);
+    Route::patch('/users', [UsuarioController::class, 'toggleAtivo']);
+
+    // Rotas estáticas antes de /users/{id}
+    Route::get('/users/buscar', [UsuarioController::class, 'buscar']);
+    Route::get('/users/check', [UsuarioController::class, 'check']);
+
+    Route::put('/users/{id}', [UsuarioController::class, 'update']);
+    Route::get('/users/{id}', [UsuarioController::class, 'show']);
+    Route::patch('/users/{id}/change-password', [UsuarioController::class, 'changePassword']);
+});
