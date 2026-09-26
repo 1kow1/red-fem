@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ExecucaoController;
 use App\Http\Controllers\FormularioController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\UsuarioController;
@@ -53,6 +54,10 @@ Route::get('/form/{id}', [FormularioController::class, 'show']);
 Route::get('/form', [FormularioController::class, 'listar']);
 Route::patch('/form/{id}/toggle', [FormularioController::class, 'toggle']);
 
+// Execuções de formulário (leitura pública; escrita exige autenticação)
+Route::get('/exec', [ExecucaoController::class, 'index']);
+Route::get('/exec/{id}', [ExecucaoController::class, 'show']);
+
 // Rotas autenticadas (Sanctum). No Spring, /users/** exigia qualquer papel válido.
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/login/logout', [AuthController::class, 'logout']);
@@ -74,4 +79,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Formulários: escrita exige usuário autenticado (papel/especialidade).
     Route::post('/form', [FormularioController::class, 'store']);
     Route::patch('/form/{id}/liberado-para-uso', [FormularioController::class, 'liberar']);
+
+    // Execuções de formulário: escrita exige usuário autenticado.
+    Route::post('/exec', [ExecucaoController::class, 'store']);
+    Route::put('/exec/{id}', [ExecucaoController::class, 'update']);
+    Route::patch('/exec/{id}', [ExecucaoController::class, 'liberar']);
+    Route::delete('/exec/{id}', [ExecucaoController::class, 'destroy']);
 });
