@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Frontend (link de redefinição de senha)
+    |--------------------------------------------------------------------------
+    |
+    | URL base usada nos e-mails de configuração/redefinição de senha. O valor
+    | padrão preserva o comportamento original do Spring.
+    |
+    */
+
+    'frontend_reset_url' => env('FRONTEND_RESET_URL', 'http://localhost:5173/resetarSenha'),
+
 ];

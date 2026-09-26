@@ -305,6 +305,8 @@ class UsuarioService
 
     private function urlReset(string $token): string
     {
-        return 'http://localhost:5173/resetarSenha?token='.$token;
+        $base = config('app.frontend_reset_url', 'http://localhost:5173/resetarSenha');
+
+        return $base.'?token='.$token;
     }
 }

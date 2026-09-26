@@ -64,6 +64,32 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# red-fem
-# red-fem
-# red-fem
+# Rede Fem — Backend (Laravel)
+
+Backend migrado de **Java/Spring Boot + MongoDB** para **PHP/Laravel + MySQL**,
+preservando regras de negócio e contratos da API.
+
+## Documentação
+
+- [Contrato da API](docs/CONTRATO_API.md) — endpoints, status e adaptações.
+- [Deploy na HostGator](docs/DEPLOY_HOSTGATOR.md) — publicação, cron e pendências.
+
+## Desenvolvimento
+
+```bash
+composer install
+cp deploy/env.hostgator.example .env   # ajuste os valores locais
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
+
+Autenticação via **Laravel Sanctum** (Bearer token). `POST /login` retorna o
+token; envie-o em `Authorization: Bearer <token>` nas rotas protegidas.
+
+## Testes
+
+```bash
+php artisan test
+```
+

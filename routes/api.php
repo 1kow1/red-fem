@@ -17,8 +17,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/health', fn () => response()->json(['status' => 'ok']));
-
 // Rotas públicas
 Route::post('/register', [AuthController::class, 'register']); // adição de conveniência
 Route::post('/login', [AuthController::class, 'login']);
