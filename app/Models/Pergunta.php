@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TipoPergunta;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Pergunta extends Model
 {
+    use HasFactory;
+
     protected $table = 'perguntas';
 
     protected $fillable = [

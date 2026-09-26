@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\FormularioController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,12 @@ Route::get('/consultas/{id}', [ConsultaController::class, 'show']);
 Route::put('/consultas/{id}', [ConsultaController::class, 'update']);
 Route::patch('/consultas/{id}', [ConsultaController::class, 'cancelar']);
 
+// Formulários (leitura pública; escrita exige autenticação)
+Route::get('/form/buscar', [FormularioController::class, 'buscar']);
+Route::get('/form/{id}', [FormularioController::class, 'show']);
+Route::get('/form', [FormularioController::class, 'listar']);
+Route::patch('/form/{id}/toggle', [FormularioController::class, 'toggle']);
+
 // Rotas autenticadas (Sanctum). No Spring, /users/** exigia qualquer papel válido.
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/login/logout', [AuthController::class, 'logout']);
@@ -63,4 +70,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/users/{id}', [UsuarioController::class, 'update']);
     Route::get('/users/{id}', [UsuarioController::class, 'show']);
     Route::patch('/users/{id}/change-password', [UsuarioController::class, 'changePassword']);
+
+    // Formulários: escrita exige usuário autenticado (papel/especialidade).
+    Route::post('/form', [FormularioController::class, 'store']);
+    Route::patch('/form/{id}/liberado-para-uso', [FormularioController::class, 'liberar']);
 });

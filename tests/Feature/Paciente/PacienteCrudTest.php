@@ -144,9 +144,9 @@ class PacienteCrudTest extends TestCase
 
     public function test_busca_com_filtros_incluindo_parametros_repetidos(): void
     {
-        Paciente::factory()->create(['cidade' => 'Curitiba', 'sexo' => 'F', 'nome' => 'Ana']);
-        Paciente::factory()->create(['cidade' => 'Recife', 'sexo' => 'M', 'nome' => 'Bruno']);
-        Paciente::factory()->create(['cidade' => 'Curitiba', 'sexo' => 'M', 'nome' => 'Carlos']);
+        Paciente::factory()->create(['cidade' => 'Curitiba', 'sexo' => 'F', 'nome' => 'Ana', 'email' => 'ana@example.com', 'profissao' => 'Medica']);
+        Paciente::factory()->create(['cidade' => 'Recife', 'sexo' => 'M', 'nome' => 'Bruno', 'email' => 'bruno@example.com', 'profissao' => 'Professor']);
+        Paciente::factory()->create(['cidade' => 'Curitiba', 'sexo' => 'M', 'nome' => 'Carlos', 'email' => 'carlos@example.com', 'profissao' => 'Motorista']);
 
         // Filtro de lista repetido no formato do Spring.
         $this->getJson('/pacientes/buscar?cidades=Curitiba')
