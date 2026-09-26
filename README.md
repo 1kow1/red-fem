@@ -76,13 +76,35 @@ preservando regras de negócio e contratos da API.
 
 ## Desenvolvimento
 
+### Banco de dados local (Podman)
+
+```bash
+podman compose -f podman-compose.yml up -d
+
+# Ambientes sem nftables/netavark (sandboxes/containers restritos):
+# podman compose -f podman-compose.host.yml up -d
+```
+
+- MySQL 8 em `127.0.0.1:3306`
+- Base `red_fem`, usuário/senha `red_fem` / `red_fem` (root/`root`)
+- Volume persistente `red_fem_mysql_data`
+
+Para parar: `podman compose -f podman-compose.yml down`
+(adicionando `-v` remove também o volume/dados).
+
+### Aplicação
+
 ```bash
 composer install
-cp deploy/env.hostgator.example .env   # ajuste os valores locais
+cp deploy/env.hostgator.example .env   # em produção
+# para o banco local, ajuste DB_* para 127.0.0.1 / red_fem / red_fem
 php artisan key:generate
 php artisan migrate
 php artisan serve
 ```
+
+Requisitos locais de PHP: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`,
+`xml`, `ctype`, `json`, `fileinfo`, `bcmath`, `curl`, `dom`.
 
 Autenticação via **Laravel Sanctum** (Bearer token). `POST /login` retorna o
 token; envie-o em `Authorization: Bearer <token>` nas rotas protegidas.
