@@ -2,15 +2,18 @@
 
 use App\Exceptions\ApiException;
 use App\Http\Middleware\AssignRequestId;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -109,23 +112,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ));
 
         /**
-         * Rede de segurança: qualquer exceção não tratada responde 500 com uma
-         * mensagem genérica, sem vazar mensagem interna, SQL, caminho ou trace.
-         * Exceções HTTP conhecidas (404/403/405...) seguem o tratamento padrão.
+         * Mascaramento de erros internos.
+         *
+         * Executa sobre a resposta final: apenas respostas **5xx** são
+         * substituídas pela mensagem genérica (sem SQL, driver, caminho ou
+         * trace). Respostas 4xx (401, 403, 404, 419, 429, ...) são preservadas
+         * com o status e o corpo originais — antes, um catch-all de Throwable
+         * transformava indevidamente alguns 4xx em 500.
          */
-        $exceptions->render(function (Throwable $e, Request $request) use ($json) {
-            if ($e instanceof HttpExceptionInterface) {
-                return null;
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) use ($json) {
+            if ($response->getStatusCode() >= 500) {
+                return $json($request, ['message' => 'An unexpected error occurred', 'statusCode' => 500], 500);
             }
 
-            return $json($request, ['message' => 'An unexpected error occurred', 'statusCode' => 500], 500);
+            return $response;
         });
 
         /**
          * Registro do erro real.
          *
-         * - Erros esperados (validação, autenticação, 404 de domínio, HTTP < 500)
-         *   não são registrados, para não poluir o log.
+         * - Erros esperados (validação, autenticação/autorização, 404 de
+         *   domínio, HTTP < 500, respostas HTTP < 500) não são registrados,
+         *   para não poluir o log.
          * - Erros internos são registrados com a exceção completa (mensagem e
          *   trace), método, rota e o `request_id` que aparece no cabeçalho
          *   `X-Request-Id` da resposta.
@@ -133,11 +141,18 @@ return Application::configure(basePath: dirname(__DIR__))
          * Retornar `false` assume o controle do log e evita duplicidade.
          */
         $exceptions->report(function (Throwable $e) {
+            $statusEsperado = match (true) {
+                $e instanceof HttpExceptionInterface => $e->getStatusCode(),
+                $e instanceof HttpResponseException => $e->getResponse()->getStatusCode(),
+                default => null,
+            };
+
             if ($e instanceof ValidationException
                 || $e instanceof AuthenticationException
+                || $e instanceof AuthorizationException
                 || $e instanceof ModelNotFoundException
                 || $e instanceof ApiException
-                || ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500)) {
+                || ($statusEsperado !== null && $statusEsperado < 500)) {
                 return false;
             }
 

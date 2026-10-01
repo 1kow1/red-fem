@@ -105,4 +105,26 @@ class ErrorMaskingTest extends TestCase
 
         Log::shouldNotHaveReceived('error');
     }
+
+    public function test_erros_4xx_nao_sao_transformados_em_500(): void
+    {
+        Log::spy();
+
+        Route::get('/__forbidden', function () {
+            throw new \Illuminate\Auth\Access\AuthorizationException('sem permissao');
+        });
+
+        Route::get('/__throttled', function () {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                response()->json(['message' => 'Too Many Attempts.'], 429),
+            );
+        });
+
+        $this->getJson('/__forbidden')->assertStatus(403);
+        $this->getJson('/__throttled')
+            ->assertStatus(429)
+            ->assertJsonPath('message', 'Too Many Attempts.');
+
+        Log::shouldNotHaveReceived('error');
+    }
 }
