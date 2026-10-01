@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#
+# Wrapper do artisan que garante o carregamento do pdo_mysql quando a extensão
+# está instalada no sistema mas desabilitada no php.ini.
+#
+# Uso:
+#   scripts/artisan serve
+#   scripts/artisan migrate
+#   scripts/artisan test
+#
+# O diretório de ini por usuário pode ser sobrescrito com PHP_USER_INI_DIR.
+set -euo pipefail
+
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$PROJECT_DIR"
+
+USER_INI_DIR="${PHP_USER_INI_DIR:-$HOME/.php/conf.d}"
+
+if [ -f "$USER_INI_DIR/20-pdo_mysql.ini" ]; then
+    export PHP_INI_SCAN_DIR=":${USER_INI_DIR}${PHP_INI_SCAN_DIR:+:${PHP_INI_SCAN_DIR}}"
+fi
+
+exec php artisan "$@"

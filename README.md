@@ -106,6 +106,33 @@ php artisan serve
 Requisitos locais de PHP: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`,
 `xml`, `ctype`, `json`, `fileinfo`, `bcmath`, `curl`, `dom`.
 
+#### Se `pdo_mysql` estiver instalado mas desabilitado
+
+Sintoma: `could not find driver` na resposta/log. Verifique:
+
+```bash
+php -m | grep -i pdo_mysql          # vazio = desabilitado
+ls /usr/lib/php/modules/pdo_mysql.so # confirma que o .so existe
+```
+
+Habilite por usuário (não exige root):
+
+```bash
+mkdir -p ~/.php/conf.d
+echo 'extension=pdo_mysql.so' > ~/.php/conf.d/20-pdo_mysql.ini
+```
+
+Depois use o wrapper do projeto, que exporta `PHP_INI_SCAN_DIR`:
+
+```bash
+scripts/artisan serve
+scripts/artisan migrate
+scripts/artisan test
+```
+
+Alternativa: `export PHP_INI_SCAN_DIR=":$HOME/.php/conf.d"` no seu shell.
+Na HostGator, habilite `pdo_mysql` no painel (cPanel → *Select PHP Version*).
+
 Autenticação via **Laravel Sanctum** (Bearer token). `POST /login` retorna o
 token; envie-o em `Authorization: Bearer <token>` nas rotas protegidas.
 
