@@ -9,12 +9,20 @@ Todos os **39 endpoints** do Spring Boot foram migrados com os mesmos caminhos
 |---|---|
 | Exceções de domínio | `{ "message": string, "statusCode": int }` |
 | Validação (Bean Validation) | `{ "errors": { "campo": "mensagem" } }` (HTTP 400) |
-| Erro interno (HTTP 500) | `{ "message": "An unexpected error occurred", "statusCode": 500 }` |
+| Erro interno (HTTP 500) | `{ "message": "An unexpected error occurred", "statusCode": 500 }` + cabeçalho `X-Request-Id` |
 
-> **Erros internos são mascarados.** A resposta 500 nunca expõe SQL, driver,
-> host, credenciais, caminho de arquivo ou stack trace — o detalhe fica apenas
-> no log do servidor. Isso difere do Spring, que devolvia
-> `"An unexpected error occurred: <mensagem da exceção>"` (vazando o erro).
+> **Erros internos são mascarados, mas registrados.** A resposta 500 nunca expõe
+> SQL, driver, host, credenciais, caminho de arquivo ou stack trace. O erro real
+> é gravado no log do servidor com a mensagem completa, método, rota e o
+> `request_id` que também vai no cabeçalho `X-Request-Id` da resposta — use-o
+> para localizar o registro:
+>
+> ```bash
+> grep "<X-Request-Id>" storage/logs/laravel.log
+> ```
+>
+> Erros esperados de negócio (validação, autenticação, 404/409 de domínio) **não**
+> são registrados, para não poluir o log.
 
 ## Endpoints
 

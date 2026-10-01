@@ -119,8 +119,19 @@ A extensão **`pdo_mysql` não está habilitada no PHP que atende as requisiçõ
    (rode com o **mesmo PHP** do site; em alguns planos é `/opt/cpanel/ea-phpXX/root/usr/bin/php`)
 3. Reinicie o PHP-FPM/opcache do domínio, se o painel exigir.
 
-Enquanto isso, a API responde **500 genérico** (não vaza o erro). O detalhe fica
-em `storage/logs/laravel.log`.
+Enquanto isso, a API responde **500 genérico** (não vaza o erro). O erro real
+fica em `storage/logs/laravel.log`, e a resposta traz o cabeçalho
+`X-Request-Id` — use-o para achar o registro exato:
+
+```bash
+grep "<X-Request-Id da resposta>" storage/logs/laravel.log
+```
+
+Cada registro tem o formato:
+
+```
+local.ERROR: Erro interno nao tratado {"request_id":"...","exception":"... SQLSTATE[...] ...","method":"POST","path":"login"}
+```
 
 ### Erros internos aparecendo para o usuário
 
