@@ -32,7 +32,7 @@ composer install --no-dev --optimize-autoloader
 
 # 3. Criar o .env a partir do modelo
 cp deploy/env.hostgator.example .env
-# preencha DB_*, MAIL_*, APP_URL, FRONTEND_RESET_URL
+# preencha DB_*, MAIL_*, APP_URL, FRONTEND_RESET_URL e CORS_ALLOWED_ORIGINS
 
 # 4. Gerar a chave da aplicação
 php artisan key:generate

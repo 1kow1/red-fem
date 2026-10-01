@@ -85,6 +85,23 @@ Legenda de autenticação: **público** (como `permitAll` no Spring) ou **Bearer
 | PATCH | `/exec/{id}` | Bearer | 200 | Liberar; ACADEMICO → 403. |
 | DELETE | `/exec/{id}` | Bearer | 201 (sem corpo) | RECEPCIONISTA → 403. |
 
+## CORS
+
+Replicado do `SecurityConfig` do Spring em `config/cors.php`:
+
+- `paths`: `['*']` — as rotas **não** usam prefixo `/api`, então o padrão do
+  framework (`api/*`) não se aplicaria.
+- Origens: `CORS_ALLOWED_ORIGINS` (padrão
+  `http://localhost:5173,http://localhost:5174,http://localhost:3000`).
+- Métodos: `GET, POST, PUT, PATCH, DELETE, OPTIONS`.
+- Cabeçalhos permitidos: `Authorization, Content-Type, Accept,
+  X-Requested-With, Cookie`.
+- Cabeçalhos expostos: `Set-Cookie, Authorization`.
+- `supports_credentials: true`, `max_age: 3600`.
+
+> Como `supports_credentials = true`, o navegador rejeita `allowed_origins = *`.
+> Em produção, defina `CORS_ALLOWED_ORIGINS` com a origem real do front.
+
 ## Adaptações em relação ao Spring
 
 1. **Autenticação**: Laravel Sanctum (Bearer) em vez de JWT em cookie httpOnly.
