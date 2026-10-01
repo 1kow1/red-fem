@@ -16,8 +16,14 @@ cd "$PROJECT_DIR"
 
 USER_INI_DIR="${PHP_USER_INI_DIR:-$HOME/.php/conf.d}"
 
-if [ -f "$USER_INI_DIR/20-pdo_mysql.ini" ]; then
-    export PHP_INI_SCAN_DIR=":${USER_INI_DIR}${PHP_INI_SCAN_DIR:+:${PHP_INI_SCAN_DIR}}"
-fi
+# Inclui o diretório de ini por usuário uma única vez (evita "already loaded").
+case ":${PHP_INI_SCAN_DIR:-}:" in
+    *":${USER_INI_DIR}:"*) : ;;
+    *)
+        if [ -f "$USER_INI_DIR/20-pdo_mysql.ini" ]; then
+            export PHP_INI_SCAN_DIR=":${USER_INI_DIR}${PHP_INI_SCAN_DIR:+:${PHP_INI_SCAN_DIR}}"
+        fi
+        ;;
+esac
 
 exec php artisan "$@"
