@@ -102,3 +102,31 @@ php artisan schedule:list
 - [ ] Cron com frequência de 1 minuto (ou menor intervalo disponível).
 - [ ] Document root apontando para `public/`.
 - [ ] Envio de e-mail SMTP de saída (porta 587) liberado.
+
+## 8. Solução de problemas
+
+### `could not find driver (Connection: mysql, SQL: select ...)`
+
+A extensão **`pdo_mysql` não está habilitada no PHP que atende as requisições**
+(CLI e PHP-FPM/Apache são configurações diferentes). Passos:
+
+1. No painel (cPanel → *Select PHP Version* / *MultiPHP INI Editor*), habilite a
+   extensão `pdo_mysql` para a versão de PHP do domínio.
+2. Confirme no servidor:
+   ```bash
+   php -m | grep -i pdo_mysql
+   ```
+   (rode com o **mesmo PHP** do site; em alguns planos é `/opt/cpanel/ea-phpXX/root/usr/bin/php`)
+3. Reinicie o PHP-FPM/opcache do domínio, se o painel exigir.
+
+Enquanto isso, a API responde **500 genérico** (não vaza o erro). O detalhe fica
+em `storage/logs/laravel.log`.
+
+### Erros internos aparecendo para o usuário
+
+A aplicação mascara erros 500, mas mantenha em produção:
+
+```
+APP_DEBUG=false
+LOG_LEVEL=error
+```

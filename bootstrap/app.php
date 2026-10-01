@@ -7,8 +7,10 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -52,6 +54,9 @@ return Application::configure(basePath: dirname(__DIR__))
         /**
          * Violação de índice único no MySQL: o Spring tratava DuplicateKeyException
          * respondendo 400 com "CRM already exist." ou "E-mail already exist.".
+         *
+         * Qualquer outro erro de banco é mascarado: nunca expor SQL, driver,
+         * host ou credenciais na resposta.
          */
         $exceptions->render(function (QueryException $e) {
             if (($e->errorInfo[1] ?? null) === 1062 || str_contains($e->getMessage(), 'UNIQUE constraint failed')) {
@@ -63,7 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return response()->json([
-                'message' => 'An unexpected error occurred: '.$e->getMessage(),
+                'message' => 'An unexpected error occurred',
                 'statusCode' => 500,
             ], 500);
         });
@@ -88,5 +93,21 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (NotFoundHttpException $e) {
             return response()->json(['message' => 'Resource not found', 'statusCode' => 404], 404);
+        });
+
+        /**
+         * Rede de segurança: qualquer exceção não tratada responde 500 com uma
+         * mensagem genérica, sem vazar mensagem interna, SQL, caminho ou trace.
+         * Exceções HTTP conhecidas (404/403/405...) seguem o tratamento padrão.
+         */
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if ($e instanceof HttpExceptionInterface) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'An unexpected error occurred',
+                'statusCode' => 500,
+            ], 500);
         });
     })->create();

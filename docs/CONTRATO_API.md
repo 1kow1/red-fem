@@ -9,6 +9,12 @@ Todos os **39 endpoints** do Spring Boot foram migrados com os mesmos caminhos
 |---|---|
 | Exceções de domínio | `{ "message": string, "statusCode": int }` |
 | Validação (Bean Validation) | `{ "errors": { "campo": "mensagem" } }` (HTTP 400) |
+| Erro interno (HTTP 500) | `{ "message": "An unexpected error occurred", "statusCode": 500 }` |
+
+> **Erros internos são mascarados.** A resposta 500 nunca expõe SQL, driver,
+> host, credenciais, caminho de arquivo ou stack trace — o detalhe fica apenas
+> no log do servidor. Isso difere do Spring, que devolvia
+> `"An unexpected error occurred: <mensagem da exceção>"` (vazando o erro).
 
 ## Endpoints
 
@@ -127,5 +133,6 @@ Replicado do `SecurityConfig` do Spring em `config/cors.php`:
 | `GET /form/{id}` inexistente | `RuntimeException` → 500 | 404 "Formulário não encontrado" |
 | `GET /form` vazio | corpo nulo (200) | corpo vazio (200) — preservado |
 | `TarefaService` | a cada 60s | diariamente à meia-noite (decisão de negócio) |
+| Erro interno (500) | `"An unexpected error occurred: <detalhe>"` | `"An unexpected error occurred"` (mascarado) |
 | `PacienteSeederService` | CPF fixo para todos | CPF único (constraint do MySQL) |
 | Campos inventados na migração parcial | — | removidos: `formulario.hash`, `pergunta.ativo` |
