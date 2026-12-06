@@ -20,6 +20,32 @@ validação/publicação no ambiente real (HostGator).
 > `.gitignore`. Ela **não** vem no clone deste repositório; se precisar da
 > referência, clone o projeto Spring separadamente.
 
+## Verificação local (2026-12-06)
+
+Ambiente validado após habilitar o driver no PHP do sistema:
+
+- `pdo_mysql` habilitado no `/etc/php/php.ini` — o ini por usuário
+  (`~/.php/conf.d` + `PHP_INI_SCAN_DIR`) **não é mais necessário** nesta
+  máquina; o `scripts/artisan` continua funcionando como fallback.
+- MySQL 8 via Podman (`red_fem_mysql`) **healthy**; migrations aplicadas.
+- Servidor em `http://127.0.0.1:8000`.
+- `GET /up` → 200; `POST /login` (admin do seeder) → 200;
+  `GET /login/me` sem token → 401.
+- Suíte: **104 testes** sem falhas (100 apenas com aviso de deprecação do
+  PHP 8.5 em linha padrão do Laravel).
+
+Comandos usados na verificação:
+
+```bash
+make db-up-host                 # ou make db-up
+php artisan migrate:status
+php artisan serve --port=8000
+php artisan test
+```
+
+> Em outra máquina, confira `php -m | grep pdo_mysql`. Se estiver vazio,
+> habilite conforme `docs/AMBIENTE_PHP.md`.
+
 ## Como retomar em outro PC
 
 ```bash
