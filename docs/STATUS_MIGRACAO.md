@@ -29,12 +29,8 @@ git clone <repo> && cd red-fem
 # 2. Dependências
 composer install
 
-# 3. Configuração
-cp deploy/env.hostgator.example .env
-# para local, ajuste:
-#   DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=red_fem
-#   DB_USERNAME=red_fem DB_PASSWORD=red_fem
-#   APP_ENV=local APP_DEBUG=true
+# 3. Configuração (local)
+cp deploy/env.local.example .env
 php artisan key:generate
 
 # 4. MySQL local (Podman)
@@ -55,6 +51,12 @@ php artisan db:seed            # admin inicial (idempotente)
 php artisan serve              # ou scripts/artisan serve
 ```
 
+Ou, de forma resumida, com o `Makefile`:
+
+```bash
+make install env key db-up migrate seed serve
+```
+
 Detalhes de PHP/php.ini/drivers: `docs/AMBIENTE_PHP.md`.
 Deploy: `docs/DEPLOY_HOSTGATOR.md`. Contrato: `docs/CONTRATO_API.md`.
 
@@ -71,6 +73,33 @@ DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 \
 DB_DATABASE=red_fem DB_USERNAME=red_fem DB_PASSWORD=red_fem \
 scripts/artisan test
 ```
+
+## Mapa do repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| `app/Http/Controllers/` | Auth, Usuario, Paciente, Consulta, Formulario, Execucao |
+| `app/Http/Requests/` | validação equivalente aos DTOs do Spring |
+| `app/Http/Resources/` | serialização (inclui Consulta/Execucao/Formulario aninhados) |
+| `app/Http/Middleware/` | `AssignRequestId` (X-Request-Id) e `TokenFromCookie` |
+| `app/Enums/` | Cargo, Especialidade, Status, TipoPergunta, EstadoCivil |
+| `app/Exceptions/` | exceções de domínio no formato do Spring |
+| `app/Models/` | Eloquent (User, Paciente, Consulta, Formulario, Pergunta, ExecucaoFormulario, PasswordResetToken) |
+| `app/Services/` | regras de negócio (Auth, Usuario, Paciente, Consulta, Formulario, Execucao, Tarefa, TokenCleanup) |
+| `app/Support/` | `SpringPage` (paginação) e `QueryFilters` (params repetidos) |
+| `bootstrap/app.php` | rotas, middleware, CORS/exceções (mascaramento e log) |
+| `config/cors.php` | CORS equivalente ao SecurityConfig |
+| `database/migrations/` | 11 migrations do schema MySQL |
+| `database/seeders/` | admin, anamnese e seeders de desenvolvimento |
+| `routes/api.php` | endpoints (sem prefixo `/api`) |
+| `routes/console.php` | agendamentos (meia-noite e horário) |
+| `scripts/artisan` | wrapper que garante `pdo_mysql` local |
+| `Makefile` | atalhos (`make help`) |
+| `deploy/env.local.example` | template de `.env` local |
+| `deploy/env.hostgator.example` | template de `.env` de produção |
+| `docs/` | status, decisões, contrato, runbook, deploy e PHP |
+| `podman-compose.yml` / `.host.yml` | MySQL 8 local |
+| `red_fem_back_end/` | **não versionado** (Spring de referência, repo separado) |
 
 ## O que já foi feito
 
@@ -189,6 +218,10 @@ php artisan db:seed --class=AnamneseGinecologicaSeeder
 ## Referências
 
 - `AGENTS.md` — regras da migração
+- `docs/STATUS_MIGRACAO.md` — este documento (estado e pendências)
+- `docs/DECISOES.md` — ADRs com contexto, alternativas e consequências
+- `docs/RUNBOOK.md` — como rodar localmente, testes, banco e agendador
+- `docs/CHECKLIST_HOSTGATOR.md` — checklist de go-live
 - `docs/CONTRATO_API.md` — endpoints, status, adaptações e desvios
 - `docs/DEPLOY_HOSTGATOR.md` — publicação e cron
 - `docs/AMBIENTE_PHP.md` — php.ini, PDO, drivers e extensões

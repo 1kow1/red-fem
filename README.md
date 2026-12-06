@@ -72,6 +72,9 @@ preservando regras de negócio e contratos da API.
 ## Documentação
 
 - [Status da migração (handoff)](docs/STATUS_MIGRACAO.md) — o que já foi feito, o que falta e como retomar em outro PC.
+- [Decisões de arquitetura (ADR)](docs/DECISOES.md) — contexto e consequências de cada escolha.
+- [Runbook](docs/RUNBOOK.md) — como rodar localmente, testes, banco e agendador.
+- [Checklist de go-live](docs/CHECKLIST_HOSTGATOR.md) — passo a passo de publicação.
 - [Contrato da API](docs/CONTRATO_API.md) — endpoints, status e adaptações.
 - [Deploy na HostGator](docs/DEPLOY_HOSTGATOR.md) — publicação, cron e pendências.
 - [PHP, php.ini e drivers](docs/AMBIENTE_PHP.md) — ambiente local e extensões na hospedagem.
@@ -98,11 +101,19 @@ Para parar: `podman compose -f podman-compose.yml down`
 
 ```bash
 composer install
-cp deploy/env.hostgator.example .env   # em produção
-# para o banco local, ajuste DB_* para 127.0.0.1 / red_fem / red_fem
+cp deploy/env.local.example .env        # local
+# produção: cp deploy/env.hostgator.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed                     # admin inicial (idempotente)
 php artisan serve
+```
+
+Ou use os atalhos do `Makefile`:
+
+```bash
+make help
+make install env key db-up migrate seed serve
 ```
 
 Requisitos locais de PHP: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`,
@@ -135,8 +146,9 @@ scripts/artisan test
 Alternativa: `export PHP_INI_SCAN_DIR=":$HOME/.php/conf.d"` no seu shell.
 Na HostGator, habilite `pdo_mysql` no painel (cPanel → *Select PHP Version*).
 
-Autenticação via **Laravel Sanctum** (Bearer token). `POST /login` retorna o
-token; envie-o em `Authorization: Bearer <token>` nas rotas protegidas.
+Autenticação via **Laravel Sanctum**: `POST /login` retorna o token no corpo e
+também grava o cookie httpOnly `auth_token`. Use `Authorization: Bearer <token>`
+ou o cookie nas rotas protegidas.
 
 ## Testes
 
