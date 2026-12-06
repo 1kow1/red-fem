@@ -71,6 +71,7 @@ preservando regras de negócio e contratos da API.
 
 ## Documentação
 
+- [Status da migração (handoff)](docs/STATUS_MIGRACAO.md) — o que já foi feito, o que falta e como retomar em outro PC.
 - [Contrato da API](docs/CONTRATO_API.md) — endpoints, status e adaptações.
 - [Deploy na HostGator](docs/DEPLOY_HOSTGATOR.md) — publicação, cron e pendências.
 - [PHP, php.ini e drivers](docs/AMBIENTE_PHP.md) — ambiente local e extensões na hospedagem.
