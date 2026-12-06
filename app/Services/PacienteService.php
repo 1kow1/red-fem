@@ -33,23 +33,37 @@ class PacienteService
 
     public function criar(array $data): Paciente
     {
-        if (! empty($data['cpf']) && Paciente::query()->where('cpf', $data['cpf'])->exists()) {
-            throw new PacienteAlreadyExistsException('Cpf already exists');
+        $cpf = $data['cpf'];
+        $email = $data['email'] ?? null;
+
+        $paciente = Paciente::query()
+            ->where('cpf', $cpf)
+            // Só compara e-mail quando informado; `orWhere(email, null)` casaria
+            // qualquer paciente sem e-mail.
+            ->when($email !== null, fn ($query) => $query->orWhere('email', $email))
+            ->first();
+
+        if (empty($paciente)) {
+            return Paciente::create([
+                'nome' => $data['nome'],
+                'sexo' => $data['sexo'],
+                'cpf' => $cpf,
+                'email' => $email,
+                'telefone' => $data['telefone'] ?? null,
+                'data_nascimento' => $data['dataDeNascimento'],
+                'cidade' => $data['cidade'],
+                'uf' => $data['uf'],
+                'estado_civil' => EstadoCivil::from($data['estadoCivil']),
+                'profissao' => $data['profissao'],
+                'ativo' => $data['ativo'] ?? true,
+            ]);
         }
 
-        return Paciente::create([
-            'nome' => $data['nome'],
-            'sexo' => $data['sexo'],
-            'cpf' => $data['cpf'],
-            'email' => $data['email'] ?? null,
-            'telefone' => $data['telefone'] ?? null,
-            'data_nascimento' => $data['dataDeNascimento'],
-            'cidade' => $data['cidade'],
-            'uf' => $data['uf'],
-            'estado_civil' => EstadoCivil::from($data['estadoCivil']),
-            'profissao' => $data['profissao'],
-            'ativo' => $data['ativo'] ?? true,
-        ]);
+        if ($cpf === $paciente->cpf) {
+            throw new PacienteAlreadyExistsException('CPF já cadastrado');
+        }
+
+        throw new PacienteAlreadyExistsException('E-mail já cadastrado');
     }
 
     public function atualizar(array $data, int|string $id): Paciente
@@ -60,37 +74,52 @@ class PacienteService
             throw new PacienteNotFoundException('Patient not found');
         }
 
-        $novoCpf = $data['cpf'];
+        $newCpf = $data['cpf'];
+        $newEmail = $data['email'] ?? null;
 
-        if ($novoCpf !== $paciente->cpf
-            && Paciente::query()->where('cpf', $novoCpf)->whereKeyNot($paciente->id)->exists()) {
-            throw new PacienteAlreadyExistsException('Cpf already exists');
+        $oldPatient = Paciente::query()
+            ->where(function ($query) use ($newCpf, $newEmail) {
+                $query->where('cpf', $newCpf);
+
+                if ($newEmail !== null) {
+                    $query->orWhere('email', $newEmail);
+                }
+            })
+            ->whereKeyNot($paciente->id)
+            ->first();
+
+        if (empty($oldPatient)) {
+            $nomeAntigo = $paciente->nome;
+
+            $paciente->nome = $data['nome'];
+            $paciente->email = $newEmail;
+            $paciente->telefone = $data['telefone'] ?? null;
+            $paciente->data_nascimento = $data['dataDeNascimento'];
+            $paciente->estado_civil = EstadoCivil::from($data['estadoCivil']);
+            $paciente->profissao = $data['profissao'];
+            $paciente->cidade = $data['cidade'];
+            $paciente->uf = $data['uf'];
+            $paciente->sexo = $data['sexo'];
+            $paciente->cpf = $newCpf;
+            // `ativo` é preservado, como no serviço original.
+            $paciente->save();
+
+            if ($nomeAntigo !== $paciente->nome) {
+                Consulta::query()
+                    ->where('paciente_id', $paciente->id)
+                    ->update(['paciente_nome' => $paciente->nome]);
+
+                $paciente->load(self::RELACOES);
+            }
+
+            return $paciente;
         }
 
-        $nomeAntigo = $paciente->nome;
-
-        $paciente->nome = $data['nome'];
-        $paciente->email = $data['email'] ?? null;
-        $paciente->telefone = $data['telefone'] ?? null;
-        $paciente->data_nascimento = $data['dataDeNascimento'];
-        $paciente->estado_civil = EstadoCivil::from($data['estadoCivil']);
-        $paciente->profissao = $data['profissao'];
-        $paciente->cidade = $data['cidade'];
-        $paciente->uf = $data['uf'];
-        $paciente->sexo = $data['sexo'];
-        $paciente->cpf = $novoCpf;
-        // `ativo` é preservado, como no serviço original.
-        $paciente->save();
-
-        if ($nomeAntigo !== $paciente->nome) {
-            Consulta::query()
-                ->where('paciente_id', $paciente->id)
-                ->update(['paciente_nome' => $paciente->nome]);
-
-            $paciente->load(self::RELACOES);
+        if ($newCpf === $oldPatient->cpf) {
+            throw new PacienteAlreadyExistsException('CPF já cadastrado');
         }
 
-        return $paciente;
+        throw new PacienteAlreadyExistsException('E-mail já cadastrado');
     }
 
     public function inativarOuAtivar(int|string $id): Paciente

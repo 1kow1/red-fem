@@ -6,6 +6,7 @@ use App\Enums\Cargo;
 use App\Enums\Especialidade;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\UserAlreadyExistException;
+use App\Http\Middleware\TokenFromCookie;
 use App\Http\Requests\ChangeOwnPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
@@ -45,7 +46,7 @@ class AuthController extends Controller
 
         $this->authService->verificarSenha((string) $request->input('senha'), $user);
 
-        return response()->json($this->respostaAutenticada($user, 'Login bem-sucedido!'), 200);
+        return $this->respostaAutenticada($user, 'Login bem-sucedido!', 200);
     }
 
     /**
@@ -85,7 +86,7 @@ class AuthController extends Controller
             'temporary_password' => false,
         ]);
 
-        return response()->json($this->respostaAutenticada($user, 'Usuário registrado com sucesso!'), 201);
+        return $this->respostaAutenticada($user, 'Usuário registrado com sucesso!', 201);
     }
 
     /**
@@ -95,7 +96,8 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()?->delete();
 
-        return response('Logout realizado com sucesso!', 200);
+        return response('Logout realizado com sucesso!', 200)
+            ->withoutCookie(TokenFromCookie::COOKIE);
     }
 
     /**
@@ -151,14 +153,29 @@ class AuthController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function respostaAutenticada(User $user, string $message): array
+    /**
+     * Devolve o token no corpo (clientes Bearer) e também em cookie httpOnly,
+     * como o Spring fazia com o JWT, para o front autenticar via cookie.
+     */
+    private function respostaAutenticada(User $user, string $message, int $status): JsonResponse
     {
-        return array_merge(
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        $body = array_merge(
             (new UsuarioResource($user))->resolve(),
-            [
-                'message' => $message,
-                'token' => $user->createToken('api-token')->plainTextToken,
-            ]
+            ['message' => $message, 'token' => $token]
+        );
+
+        return response()->json($body, $status)->cookie(
+            TokenFromCookie::COOKIE,
+            $token,
+            (int) config('session.lifetime'),
+            '/',
+            config('session.domain'),
+            (bool) config('session.secure'),
+            true,
+            false,
+            config('session.same_site', 'lax'),
         );
     }
 }

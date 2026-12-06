@@ -57,7 +57,7 @@ class PacienteCrudTest extends TestCase
 
         $this->postJson('/pacientes', $this->payload(['email' => 'outro@example.com']))
             ->assertStatus(400)
-            ->assertJsonPath('message', 'Cpf already exists')
+            ->assertJsonPath('message', 'CPF já cadastrado')
             ->assertJsonPath('statusCode', 400);
     }
 
@@ -71,6 +71,29 @@ class PacienteCrudTest extends TestCase
                     'cidade', 'uf', 'sexo', 'cpf',
                 ],
             ]);
+    }
+
+    public function test_limita_tamanho_de_nome_e_email(): void
+    {
+        // email com 254 caracteres (máximo da RFC 5321)
+        // (rótulos de domínio curtos para continuar um e-mail válido)
+        $email254 = str_repeat('a', 64).'@'.implode('.', [
+            str_repeat('b', 60), str_repeat('c', 60), str_repeat('d', 60), str_repeat('e', 2),
+        ]).'.com';
+        $this->assertSame(254, strlen($email254));
+
+        $this->postJson('/pacientes', $this->payload([
+            'nome' => str_repeat('a', 100),
+            'email' => $email254,
+        ]))->assertStatus(201);
+
+        $this->postJson('/pacientes', $this->payload([
+            'cpf' => '98765432100',
+            'nome' => str_repeat('a', 101),
+            'email' => 'x'.$email254, // 255 caracteres
+        ]))
+            ->assertStatus(400)
+            ->assertJsonStructure(['errors' => ['nome', 'email']]);
     }
 
     public function test_busca_paciente_por_id_e_retorna_404_quando_inexistente(): void

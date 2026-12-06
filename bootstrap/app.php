@@ -43,7 +43,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )->withMiddleware(function (Middleware $middleware) {
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            \App\Http\Middleware\TokenFromCookie::class,
         ]);
+
+        // O cookie carrega o token puro do Sanctum (lido pelo TokenFromCookie).
+        $middleware->encryptCookies(except: [\App\Http\Middleware\TokenFromCookie::COOKIE]);
 
         $middleware->append(AssignRequestId::class);
     })

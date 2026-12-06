@@ -19,8 +19,8 @@ class StorePacienteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => ['required', 'string', 'min:3', 'max:72'],
-            'email' => ['nullable', 'email', 'max:200'],
+            'nome' => ['required', 'string', 'min:3', 'max:100'],
+            'email' => ['nullable', 'email', 'max:254'],
             'telefone' => ['nullable', 'regex:/^\d{10,11}$/'],
             'dataDeNascimento' => ['required', 'date_format:Y-m-d'],
             'estadoCivil' => ['required', Rule::enum(EstadoCivil::class)],

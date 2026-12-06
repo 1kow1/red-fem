@@ -12,6 +12,7 @@ use App\Mail\ResetPasswordMail;
 use App\Models\PasswordResetToken;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -59,26 +60,28 @@ class UsuarioService
             throw new UserAlreadyExistException('Email already exists');
         }
 
-        $user = User::create([
-            'nome' => $data['nome'],
-            'email' => $email,
-            'password' => Hash::make((string) Str::uuid()),
-            'crm' => $crm,
-            'telefone' => $data['telefone'] ?? null,
-            'cargo' => $cargo,
-            'especialidade' => $especialidade !== null ? Especialidade::from($especialidade) : null,
-            'ativo' => $data['ativo'] ?? true,
-            'temporary_password' => true,
-        ]);
+        return DB::transaction(function () use ($data, $email, $crm, $cargo, $especialidade): string {
+            $user = User::create([
+                'nome' => $data['nome'],
+                'email' => $email,
+                'password' => Hash::make((string) Str::uuid()),
+                'crm' => $crm,
+                'telefone' => $data['telefone'] ?? null,
+                'cargo' => $cargo,
+                'especialidade' => $especialidade !== null ? Especialidade::from($especialidade) : null,
+                'ativo' => $data['ativo'] ?? true,
+                'temporary_password' => true,
+            ]);
 
-        $token = $this->criarTokenReset((int) $user->id);
-        $url = $this->urlReset($token);
+            $token = $this->criarTokenReset((int) $user->id);
+            $url = $this->urlReset($token);
 
-        Mail::to($email)->send(
-            new ResetPasswordMail($data['nome'], $url, 'Configuração inicial de senha')
-        );
+            Mail::to($email)->send(
+                new ResetPasswordMail($data['nome'], $url, 'Configuração inicial de senha')
+            );
 
-        return $url;
+            return $url;
+        });
     }
 
     /**

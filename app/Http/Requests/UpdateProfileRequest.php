@@ -14,8 +14,8 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => ['required', 'string'],
-            'email' => ['required', 'email'],
+            'nome' => ['required', 'string', 'min:3', 'max:100'],
+            'email' => ['required', 'email', 'max:254'],
             'telefone' => ['nullable', 'string'],
         ];
     }
@@ -26,6 +26,9 @@ class UpdateProfileRequest extends FormRequest
             'nome.required' => 'Nome is mandatory',
             'email.required' => 'Email is mandatory',
             'email.email' => 'Invalid e-mail',
+            'nome.min' => 'Invalid  length of nome',
+            'nome.max' => 'Invalid  length of nome',
+            'email.max' => 'Invalid  length of email',
         ];
     }
 }

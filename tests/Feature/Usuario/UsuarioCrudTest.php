@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class UsuarioCrudTest extends TestCase
@@ -52,6 +53,23 @@ class UsuarioCrudTest extends TestCase
         Mail::assertSent(ResetPasswordMail::class, function (ResetPasswordMail $mail) {
             return $mail->hasTo('secretaria@example.com') && $mail->assunto === 'Configuração inicial de senha';
         });
+    }
+
+    public function test_falha_no_envio_do_email_nao_cria_usuario_nem_token(): void
+    {
+        [, $token] = $this->admin();
+
+        Mail::shouldReceive('to->send')
+            ->andThrow(new TransportException('Connection could not be established'));
+
+        $this->withToken($token)->postJson('/users', [
+            'nome' => 'Nova Secretária',
+            'email' => 'secretaria@example.com',
+            'cargo' => 'RECEPCIONISTA',
+        ])->assertStatus(500);
+
+        $this->assertDatabaseMissing('users', ['email' => 'secretaria@example.com']);
+        $this->assertDatabaseCount('password_reset_tokens', 0);
     }
 
     public function test_nao_permite_email_duplicado(): void

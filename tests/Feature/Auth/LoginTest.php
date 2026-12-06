@@ -41,6 +41,42 @@ class LoginTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
+    public function test_login_seta_cookie_httponly_que_autentica(): void
+    {
+        $this->usuario();
+
+        $response = $this->postJson('/login', [
+            'email' => 'joao@example.com',
+            'senha' => 'Senha@123',
+        ]);
+
+        $cookie = $response->getCookie('auth_token', false);
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertSame($response->json('token'), $cookie->getValue());
+
+        $this->withCredentials()->withUnencryptedCookie('auth_token', $cookie->getValue())
+            ->getJson('/login/me')
+            ->assertStatus(200)
+            ->assertJsonPath('email', 'joao@example.com');
+    }
+
+    public function test_logout_remove_cookie(): void
+    {
+        $this->usuario();
+        $token = $this->postJson('/login', [
+            'email' => 'joao@example.com',
+            'senha' => 'Senha@123',
+        ])->json('token');
+
+        $this->withCredentials()->withUnencryptedCookie('auth_token', $token)
+            ->postJson('/login/logout')
+            ->assertStatus(200)
+            ->assertCookieExpired('auth_token');
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
     public function test_senha_invalida_retorna_400(): void
     {
         $this->usuario();

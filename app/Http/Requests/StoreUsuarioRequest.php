@@ -20,8 +20,8 @@ class StoreUsuarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => ['required', 'string', 'min:3', 'max:75'],
-            'email' => ['required', 'email', 'max:200'],
+            'nome' => ['required', 'string', 'min:3', 'max:100'],
+            'email' => ['required', 'email', 'max:254'],
             'cargo' => ['required', Rule::enum(Cargo::class)],
             'especialidade' => ['nullable', Rule::enum(Especialidade::class)],
             'telefone' => ['nullable', 'regex:/^\d{9,13}$/'],
